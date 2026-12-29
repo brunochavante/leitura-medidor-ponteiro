@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- LEITURA DE MEDIDOR DE PONTEIRO · © Bruno Eugênio Teixeira dos Santos Chavante · Todos os direitos reservados. Versão 2.3. -->
+<meta name="theme-color" content="#003f2a">
+<meta name="author" content="Bruno Chavante">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Leitura de Medidor de Ponteiro</title>
+<style>
+:root{--dk:#003f2a;--gr:#00a443;--bg:#f3f8f5;--card:#ffffff;--tx:#10231b;--mu:#4c6358;--ln:#cfe0d6;--wn:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1812;--card:#12261c;--tx:#eaf5ee;--mu:#9bb8a7;--ln:#24402f;--wn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+header{background:var(--dk);color:#fff;padding:18px 16px 14px;border-bottom:6px solid var(--gr)}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:1.05rem;color:var(--gr)}
+button,.btn,select{font:inherit;border-radius:10px;border:2px solid var(--gr);background:var(--card);color:var(--tx);padding:10px 14px;cursor:pointer}
+button.p,.btn.p{background:var(--gr);color:#fff;font-weight:600}
+button.sel{background:var(--dk);color:#fff;border-color:var(--dk)}
+button.ok{border-color:var(--gr)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.mu{color:var(--mu);font-size:.88rem}
+details.card summary{cursor:pointer;color:var(--gr);font-weight:600}
+#wrap{overflow:auto;max-height:70vh;border:1px solid var(--ln);border-radius:10px;background:#000;touch-action:pan-x pan-y}
+canvas{display:block;width:100%;cursor:crosshair}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--gr)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:center}
+#res{font-size:2.2rem;font-weight:700;letter-spacing:.15em;color:var(--dk);background:#fff;border:2px solid var(--gr);border-radius:10px;text-align:center;padding:10px;margin:8px 0}
+.w{color:var(--wn);font-size:.88rem;margin:4px 0}
+footer{text-align:center;padding:18px 14px 26px;background:var(--dk);color:#fff;font-size:.85rem;border-top:6px solid var(--gr)}
+.hide{display:none!important}
+header{position:relative}
+.ht{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hb{background:transparent;border:1.5px solid rgba(255,255,255,.65);color:#fff;border-radius:999px;padding:6px 14px;font:700 .8rem system-ui,sans-serif;letter-spacing:.04em;display:flex;gap:6px;align-items:center;cursor:pointer;transition:background .15s;flex:none}
+.hb:hover,.hb[aria-expanded=true]{background:rgba(255,255,255,.16)}
+.hb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.au{text-align:center;border-radius:24px;margin:0}
+.au .ic{width:84px;height:84px;margin:0 auto 12px;display:block}
+.au .an{font-size:clamp(1.6rem,7vw,2.1rem);font-weight:800;color:var(--tx);letter-spacing:.01em}
+.au .as{color:var(--mu);font-weight:600;margin:6px 0 14px}
+.au hr{border:0;border-top:1px solid var(--ln);margin:14px 0}
+.au .af{font-weight:800;font-size:1.1rem;text-align:left;margin-bottom:14px;color:var(--tx)}
+.au .bd{display:inline-block;background:#d6f0de;color:#0a7a35;font-weight:700;border-radius:999px;padding:6px 18px}
+.au .at{color:var(--mu);margin-top:12px}
+#autor{position:absolute;top:calc(100% + 8px);right:12px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:auto;z-index:20;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:pop .15s ease-out;color:var(--tx)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.x{position:absolute;top:8px;right:12px;background:none;border:0;color:var(--mu);font-size:1.6rem;line-height:1;cursor:pointer;padding:0}
+@media(prefers-reduced-motion:reduce){#autor{animation:none}}
+.dg{display:inline-flex;border:2px solid var(--gr);border-radius:10px;overflow:hidden;background:var(--card)}
+.dg button{border:0;border-radius:0;padding:8px 10px;background:transparent}
+.dg .m{font-weight:600}
+.dg.sel .m{background:var(--dk);color:#fff}
+.dg .s{border-left:2px solid var(--ln);padding:8px 12px;font-size:1.15rem;line-height:1;min-width:42px}
+.dg .s.on{background:var(--gr);color:#fff}
+#chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chips .dg{display:flex;width:100%}
+#chips .m{flex:1;min-width:0;padding:8px 4px;font-size:.85rem;white-space:nowrap}
+#chips .s{min-width:32px;padding:8px 6px}
+
+:root{--hd:#003f2a;--r:14px;--sh:0 1px 2px rgba(0,30,20,.06),0 6px 18px rgba(0,30,20,.07);--mono:ui-monospace,SFMono-Regular,Consolas,"Roboto Mono",monospace}
+@media(prefers-color-scheme:dark){:root{--hd:#7be3a3;--sh:0 1px 2px rgba(0,0,0,.4)}}
+body{-webkit-font-smoothing:antialiased}
+header{padding:16px 16px 14px}
+.hl{display:flex;align-items:center;gap:12px;min-width:0}
+.lg{width:40px;height:40px;flex:none}
+header h1{font-size:1.2rem;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+header p{opacity:.85;line-height:1.35}
+main{padding:16px 14px 6px}
+.card{border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+h2{color:var(--hd);font-weight:700}
+button,.btn,select{border-radius:12px;min-height:44px;transition:background .15s,border-color .15s,transform .05s}
+button:active,.btn:active{transform:translateY(1px)}
+button:focus-visible,.btn:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.btn.p{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;font-size:1.05rem;font-weight:700;border-radius:14px}
+.btn.p:hover{background:#008a38}
+details.card summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:1.05rem;font-weight:700;color:var(--hd);min-height:28px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details[open]>summary{margin-bottom:12px}
+details[open]>summary::after{transform:rotate(-135deg)}
+#step{background:rgba(0,164,67,.1);border-radius:10px;padding:10px 12px;font-weight:600;color:var(--hd)}
+#wrap{border-radius:12px}
+.w:not(:empty){background:rgba(180,83,9,.1);border-left:4px solid var(--wn);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:.9rem}
+#res{display:flex;justify-content:center;gap:6px;padding:14px 10px;margin:10px 0 12px;background:linear-gradient(#003f2a,#00291c);border:0;border-radius:16px;box-shadow:inset 0 2px 8px rgba(0,0,0,.5);font-size:0;letter-spacing:0}
+#res i{font-style:normal;font-family:var(--mono);font-weight:700;font-size:clamp(2rem,11vw,2.9rem);line-height:1;width:min(60px,15.5vw);padding:14px 0;text-align:center;color:#003f2a;border-radius:8px;background:linear-gradient(#dfe8e2,#fff 50%,#dfe8e2);box-shadow:0 1px 0 rgba(255,255,255,.15)}
+#res i.q{background:#fde9b8;color:#8a4b00}
+#res i.e{background:#dfe8e2;color:#8fa79a}
+#cp{width:100%}
+footer{background:transparent;color:var(--mu);border-top:0;padding:6px 14px 28px;font-size:.8rem}
+
+header{padding:14px 16px}
+.ht{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:normal;gap:12px}
+.hl{display:contents}
+.hl>div{min-width:0}
+header h1{font-size:clamp(1.15rem,5vw,1.45rem)}
+header p{margin:4px 0 0;font-size:.88rem}
+.hb{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;gap:8px}
+.lb{display:none}
+@media(min-width:560px){.hb{width:auto;border-radius:999px;padding:0 18px}.lb{display:inline}}
+#autor{top:calc(100% + 6px)}
+
+header{padding:16px 16px 14px}
+.ht{grid-template-columns:auto minmax(0,1fr);gap:14px}
+.lg{width:52px;height:52px;padding:7px;box-sizing:border-box;background:rgba(255,255,255,.1);border-radius:14px}
+footer{display:flex;flex-direction:column;align-items:center;gap:12px;border-top:1px solid var(--ln);margin:8px 14px 0;padding:18px 0 32px}
+.fv{margin:0;color:var(--mu);font-size:.8rem}
+footer .hb{width:auto;height:44px;padding:0 20px;border-radius:999px;color:var(--hd);border:1.5px solid var(--gr);background:transparent}
+footer .hb:hover,footer .hb[aria-expanded=true]{background:rgba(0,164,67,.12)}
+footer .lb{display:inline}
+footer #autor{position:static;width:min(380px,100%);max-height:none;overflow:visible;margin:6px auto 0}
+.au .ab{text-align:left;line-height:1.55;margin:0 0 10px;font-size:.95rem;color:var(--tx)}
+.au .vr{color:var(--mu);font-size:.8rem;margin-top:4px}
+#wrap{overflow:auto;max-height:70vh;touch-action:pan-x pan-y;height:280px;max-height:none}#wrap canvas{max-width:none;margin:110px 0}
+#rel:not(:empty){font-size:.9rem;border-top:1px solid var(--ln);margin-top:12px;padding-top:10px}
+#rel p{margin:3px 0}
+#cv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#wrap{touch-action:none;overscroll-behavior:contain;scrollbar-width:thin}
+#wrap:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+#cv{cursor:crosshair}
+#wrap.mover #cv,#wrap.mover{cursor:grab}
+#wrap.arrastando #cv,#wrap.arrastando{cursor:grabbing}
+.modos{display:flex;gap:0;border:2px solid var(--gr);border-radius:12px;overflow:hidden}
+.modos button{border:0;border-radius:0;flex:1;background:var(--card)}
+.modos button[aria-pressed="true"]{background:var(--dk);color:#fff;font-weight:700}
+.zbtn{min-width:48px;font-size:1.15rem;font-weight:700}
+#zpc{min-width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.dica{background:rgba(0,164,67,.08);border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+<header>
+<div class="ht"><div class="hl"><svg class="lg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="#fff" stroke-width="2.4"/><path d="M20 6.5v3M33.5 20h-3M20 33.5v-3M6.5 20h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M20 20l7-9" stroke="#00a443" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="2.6" fill="#00a443"/></svg><div><h1>Leitura de Medidor de Ponteiro</h1><p>Leitura por foto, sem chute: você marca os ponteiros e o app calcula o ângulo.</p></div></div></div>
+
+</header>
+<main>
+<div class="card">
+<h2>Foto do medidor</h2>
+<div class="row">
+<label class="btn p"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Escolher / tirar foto<input id="file" type="file" accept="image/*" hidden></label>
+<label>Ponteiros <select id="n"><option>4</option><option selected>5</option></select></label>
+</div>
+<div id="ai" class="w" role="status" aria-live="polite"></div>
+<p class="mu" hidden>Regra: ponteiro entre dois números vale o menor. A leitura vai da esquerda (maior) para a direita (menor). Se o ponteiro estiver em cima de um número, o app olha o ponteiro da direita: se ele já passou o zero, vale o número em que o ponteiro está; se ainda não passou, vale o anterior.</p>
+</div>
+
+<details class="card" id="adj"><summary>Ajuste do ponteiro (manual)</summary>
+<div class="row" id="chips"></div>
+<p id="step" class="mu" aria-live="polite">Leitura começa da esquerda para a direita.</p>
+<div class="row"><label><input type="checkbox" id="mf"> Máscara sobre a foto</label></div>
+<div id="mc" class="hide"><p id="ml" class="mu" style="font-weight:700"></p><div class="row"><button type="button" id="mt">Trazer máscara para a tela</button><button type="button" id="lm">Ler pela imagem na máscara</button><button type="button" id="lms">Calcular só pela máscara</button></div>
+<p class="mu"><b>Foto ruim:</b> alinhe centro, tamanho e números da máscara sobre o relógio — a rotação da máscara é o zero do cálculo. Depois gire a <b>linha laranja</b> até ficar sobre o ponteiro e toque em <b>Calcular só pela máscara</b>: esse cálculo usa só a geometria da máscara, sem depender de enxergar o ponteiro na imagem. <b>Ler pela imagem na máscara</b> tenta localizar o ponteiro na foto dentro da máscara, também com o zero da máscara; se não houver certeza, não inventa o dígito. Mover a máscara: arraste sobre ela. Com dois dedos sobre ela, abra para aumentar e gire para rodar; fora dela, a pinça dá zoom na foto.</p><div class="row"><span class="mu">Tamanho</span><input id="mr" type="range" min="0.3" max="2.5" step="0.02" value="1" aria-label="Tamanho da máscara do ponteiro selecionado"></div>
+<div class="row"><span class="mu">Rotação (zero)</span><input id="mg" type="range" min="-45" max="45" step="0.5" value="0" aria-label="Rotação da máscara e posição do zero do ponteiro selecionado"></div>
+<div class="row"><span class="mu">Linha do ponteiro</span><input id="md" type="range" min="0" max="359.5" step="0.5" value="0" aria-label="Direção da linha indicadora do ponteiro dentro da máscara"></div>
+<p id="mdl" class="mu" aria-live="polite"></p></div>
+<div class="row" role="group" aria-label="Modo de interação com a foto"><div class="modos" style="flex:1"><button type="button" id="modoMarcar" aria-pressed="true">Marcar ponteiro</button><button type="button" id="modoMover" aria-pressed="false">Mover foto</button></div></div>
+<div style="position:relative"><div id="wrap" tabindex="0" aria-label="Foto do medidor. Use a rodinha do mouse para zoom, arraste para mover a foto, clique curto para marcar o ponteiro. Setas movem, mais e menos dão zoom."><canvas id="cv" width="600" height="300"></canvas></div></div>
+<p class="mu dica"><b>Computador:</b> rodinha do mouse dá zoom no cursor; arraste a foto para posicionar; clique curto marca o ponteiro. <b>Celular:</b> pinça dá zoom, arraste posiciona e toque curto marca. Depois deixe os relógios ocupando a largura, no meio do quadro, e toque em Ler relógios — ou alinhe a máscara sobre um relógio: na foto ruim, gire a linha laranja até o ponteiro e use “Calcular só pela máscara”.</p><div class="row"><button type="button" class="btn p" id="ler">Ler relógios</button><button type="button" id="toda">Foto inteira</button></div>
+<div class="row"><span class="mu">Zoom</span><button type="button" class="zbtn" id="zmenos" aria-label="Diminuir zoom">−</button><input id="zoom" type="range" min="1" max="8" step="0.05" value="1" aria-label="Zoom da foto"><button type="button" class="zbtn" id="zmais" aria-label="Aumentar zoom">+</button><span id="zpc" aria-live="polite">100%</span></div>
+<p id="zl" class="mu" style="font-weight:700"></p><div class="row"><button type="button" id="zm" aria-label="Girar o zero para a esquerda">−</button><input id="tilt" type="range" min="-45" max="45" step="0.5" value="0" aria-label="Posição do zero do ponteiro selecionado"><button type="button" id="zp" aria-label="Girar o zero para a direita">+</button></div><div class="row"><button type="button" id="zt">Tocar no número 0</button></div>
+<div class="row"><button id="clr">Limpar este ponteiro</button></div>
+<p class="mu">Toque primeiro no centro do relógio e depois na ponta do ponteiro. Em cada botão de ponteiro, marque o sentido conforme as setas no topo do relógio: ↻ horário ou ↺ anti-horário. Cada ponteiro tem o seu zero: selecione o ponteiro e ajuste até a linha tracejada passar pelo 0 daquele relógio, ou use “Tocar no número 0”.</p>
+</details>
+
+<div class="card">
+<h2>Resultado</h2>
+<div id="res" aria-live="polite"><i class="e">–</i><i class="e">–</i><i class="e">–</i><i class="e">–</i><i class="e">–</i></div>
+<div class="row"><button id="cp" type="button">Copiar leitura</button></div>
+<table id="tb" hidden></table>
+<div id="warns"></div><div id="rel" aria-live="polite"></div><div class="row"><button type="button" id="novo">Nova leitura (apagar tudo)</button></div>
+<p class="mu" hidden>Se algum ponteiro estiver incompleto, aparece “?” e o valor não é inventado. Em caso de aviso, confira a foto com atenção. Consumo do mês = leitura atual − leitura anterior.</p>
+</div>
+</main>
+<footer><p class="fv">Leitura de Medidor de Ponteiro · versão 2.3</p><button id="sobre" class="hb" type="button" aria-label="Sobre o autor" title="Sobre o autor" aria-expanded="false" aria-controls="autor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="lb">Sobre</span></button>
+<section id="autor" class="card au hide" role="dialog" aria-label="Sobre o autor"><button id="fechar" class="x" type="button" aria-label="Fechar">×</button>
+<svg class="ic" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" rx="20" fill="#003F2A"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M33 34L25 42L33 50"/><path d="M46 32L38 52"/><path d="M51 34L59 42L51 50"/></g></svg>
+<div class="an">BRUNO CHAVANTE</div>
+<div class="as">SOFTWARE DEVELOPMENT</div>
+<hr>
+<div class="af">Bruno Eugênio Teixeira dos Santos Chavante</div>
+<span class="bd">Independent Software Developer</span>
+<div class="at">Software • Technology • Innovation</div>
+<hr>
+<p class="ab">Este aplicativo foi criado para ajudar os atendentes na leitura de medidores de energia de ponteiros. A partir de uma foto, ele auxilia a identificar a posição dos ponteiros e a interpretar cada relógio, o que deixa o atendimento mais ágil e reduz o risco de erro. A conferência final da leitura é sempre do atendente.</p>
+<p class="ab">Tudo acontece no próprio navegador: a foto não é enviada a nenhum servidor.</p>
+<div class="vr">Versão 2.3 · Atualizado em dezembro de 2026</div>
+</section>
+</footer>
+
+<script>
+(function(){
+var cv=document.getElementById('cv'),cx=cv.getContext('2d'),img=null;
+var N=5,cur=0,dials=[];
+/*INICIO-LOGICA-PURA*/
+function fracaoPonteiro(c,t,cw,z){if(!c||!t)return null;var dx=t.x-c.x,dy=t.y-c.y;if(Math.hypot(dx,dy)<4)return null;
+var a=Math.atan2(dx,-dy)*180/Math.PI-(z||0);a=((a%360)+360)%360;if(!cw)a=(360-a)%360;return a/36;}
+function zoomAncora(scroll,mx,my,zAntigo,zNovo){var k=zNovo/zAntigo;return {x:(scroll.x+mx)*k-mx,y:(scroll.y+my)*k-my};}
+// Cálculo guiado pela máscara: a rotação da máscara é o zero; a direção do ponteiro
+// é o ângulo absoluto na foto (0 = topo, positivo no sentido horário da imagem).
+function normalizarGraus(g){return ((g%360)+360)%360;}
+function fracaoMascara(direcaoGraus,rotacaoMascaraGraus,cw){
+var rel=normalizarGraus(direcaoGraus-(rotacaoMascaraGraus||0));
+if(!cw)rel=normalizarGraus(-rel);return rel/36;}
+function pontoMascara(centro,raio,direcaoGraus){var a=direcaoGraus*Math.PI/180;
+return {x:centro.x+Math.sin(a)*raio,y:centro.y-Math.cos(a)*raio};}
+function leituraSoMascara(centro,raio,rotacaoMascaraGraus,cw,direcaoGraus){
+var f=fracaoMascara(direcaoGraus,rotacaoMascaraGraus,cw);
+return {c:{x:centro.x,y:centro.y},t:pontoMascara(centro,raio,direcaoGraus),
+z:rotacaoMascaraGraus||0,fracao:f,digito:Math.floor(f)%10};}
+function difAngPuro(a,b){return Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));}
+// Leitura radial sobre tons de cinza: tenta vários limiares adaptativos e só aceita
+// quando pelo menos duas hipóteses concordam no ângulo. Sem concordância, retorna null.
+function analisarRadialCinza(v,n,centro,L){
+var amostra=[];for(var i=0;i<n*n;i+=7)amostra.push(v[i]);amostra.sort(function(a,b){return a-b;});
+var lo=amostra[Math.floor(amostra.length*.03)],med=amostra[amostra.length>>1],contraste=med-lo;
+if(contraste<35)return null;
+function escuroFactory(f){var th=lo+f*contraste;return function(X,Y){X=Math.round(X);Y=Math.round(Y);return X>=0&&Y>=0&&X<n&&Y<n&&v[Y*n+X]<th?1:0;};}
+function eixo(escuro,alcance,r){var best=-1,sx=0,sy=0,q=0,passo=Math.max(2,r*.12);
+for(var y=-alcance;y<=alcance;y+=passo)for(var x=-alcance;x<=alcance;x+=passo){var soma=0;
+for(var a=0;a<6.28;a+=.3)for(var k=.4;k<=1;k+=.2)soma+=escuro(centro.x+x+Math.cos(a)*r*k,centro.y+y+Math.sin(a)*r*k);
+if(soma>best){best=soma;sx=x;sy=y;q=1;}else if(soma===best){sx+=x;sy+=y;q++;}}
+return {x:centro.x+sx/q,y:centro.y+sy/q};}
+function raioEixo(escuro,c){for(var r=L*.15;r<L*.8;r+=2){var soma=0;for(var a=0;a<72;a++)soma+=escuro(c.x+Math.cos(a*Math.PI/36)*r,c.y+Math.sin(a*Math.PI/36)*r);if(soma<36)return r;}return 0;}
+function pico(escuro,c,rh){var vals=[],i,k,a,soma;for(i=0;i<360;i++){a=i*Math.PI/180;soma=0;
+for(k=0;k<30;k++){var r=rh*(1.15+1.25*k/29);soma+=escuro(c.x+Math.sin(a)*r,c.y-Math.cos(a)*r);}vals[i]=soma/30;}
+var b=0;for(i=1;i<360;i++)if(vals[i]>vals[b])b=i;var sx=0,sy=0,outro=0;
+for(i=0;i<360;i++){var dif=Math.abs((i-b+540)%360-180);
+if(dif<=25){if(vals[i]>=vals[b]*.92){sx+=Math.sin(i*Math.PI/180);sy+=Math.cos(i*Math.PI/180);}}
+else outro=Math.max(outro,vals[i]);}
+if(vals[b]<.75||outro>vals[b]*.88)return null;
+return {a:Math.atan2(sx,sy),forca:vals[b],margem:1-outro/Math.max(vals[b],.01)};}
+var hipoteses=[];
+[.35,.5,.65].forEach(function(f){var escuro=escuroFactory(f),h=eixo(escuro,L*.6,L*.35);
+if(Math.hypot(h.x-centro.x,h.y-centro.y)>L*.62)return;
+var rh=raioEixo(escuro,h);if(!rh)return;var pk=pico(escuro,h,rh);if(!pk)return;
+var j=rh*.1,viz=[[j,0],[-j,0],[0,j],[0,-j]],estavel=true;
+for(var i=0;i<4;i++){var b=pico(escuro,{x:h.x+viz[i][0],y:h.y+viz[i][1]},rh);
+if(!b||difAngPuro(pk.a,b.a)>.16){estavel=false;break;}}
+if(estavel)hipoteses.push({c:h,rh:rh,a:pk.a,forca:pk.forca,margem:pk.margem});});
+if(hipoteses.length<2)return null;
+var base=hipoteses[0],grupo=hipoteses.filter(function(h){return difAngPuro(h.a,base.a)<=.16;});
+if(grupo.length<2){base=hipoteses[1];grupo=hipoteses.filter(function(h){return difAngPuro(h.a,base.a)<=.16;});}
+if(grupo.length<2)return null;
+var sx=0,sy=0,cx=0,cy=0,rh=0,forca=0,margem=0;
+grupo.forEach(function(h){sx+=Math.sin(h.a);sy+=Math.cos(h.a);cx+=h.c.x;cy+=h.c.y;rh+=h.rh;forca+=h.forca;margem+=h.margem;});
+var q=grupo.length,m=Math.min(1,.45+.18*q+.25*(margem/q)+.15*Math.min(1,contraste/90));
+return {c:{x:cx/q,y:cy/q},rh:rh/q,a:Math.atan2(sx,sy),q:Math.max(.35,Math.min(1,m)),hipoteses:q,contraste:contraste};}
+/*FIM-LOGICA-PURA*/
+
+function init(){N=+document.getElementById('n').value;dials=[];for(var i=0;i<N;i++)dials.push({c:null,t:null,cw:(N-1-i)%2===0});cur=0;chips();draw();calc();}
+function chips(){var h=document.getElementById('chips');h.innerHTML='';for(var i=0;i<N;i++){(function(i){var g=document.createElement('div');g.className='dg'+(i===cur?' sel':'');
+var m=document.createElement('button');m.className='m';m.textContent='Ponteiro '+(i+1);m.onclick=function(){cur=i;chips();draw();};g.appendChild(m);
+[['h','\u21BB','Horário',true],['a','\u21BA','Anti-horário',false]].forEach(function(o){var b=document.createElement('button');b.className='s '+o[0];b.textContent=o[1];b.title=o[2];b.setAttribute('aria-label','Ponteiro '+(i+1)+': sentido '+o[2].toLowerCase());b.onclick=function(){cur=i;dials[i].cw=o[3];chips();calc();draw();};g.appendChild(b);});
+h.appendChild(g);})(i);}step();}
+function paintDir(){var g=document.querySelectorAll('#chips .dg');for(var i=0;i<g.length&&i<dials.length;i++){var cw=dials[i].cw,h=g[i].querySelector('.h'),a=g[i].querySelector('.a');h.classList.toggle('on',cw);a.classList.toggle('on',!cw);h.setAttribute('aria-pressed',cw);a.setAttribute('aria-pressed',!cw);}}
+function step(){var d=dials[cur],s=document.getElementById('step');paintDir();tocaZero=false;sync();
+if(!img){s.textContent='Leitura começa da esquerda para a direita.';return;}
+s.textContent='Ponteiro '+(cur+1)+': '+(!d.c?'toque no CENTRO do relógio.':!d.t?'toque na PONTA do ponteiro.':'marcado. Toque novamente para refazer.');}
+document.getElementById('file').onchange=function(e){var inp=e.target,f=inp.files[0];if(!f)return;
+if(f.type&&f.type.indexOf('image/')!==0){ai('Arquivo inválido: escolha uma foto (JPG ou PNG).');inp.value='';return;}
+var u=URL.createObjectURL(f),im=new Image();
+im.onload=function(){URL.revokeObjectURL(u);orig=reduzir(im);mostrar(orig);};
+im.onerror=function(){URL.revokeObjectURL(u);ai('Não foi possível abrir esta foto. Use JPG ou PNG (algumas fotos HEIC não abrem).');};
+im.src=u;inp.value='';};
+document.getElementById('n').onchange=function(){init();if(img)(img.lido?detectGrade:detect)();verificar();};
+var tocaZero=false;
+function direcaoAtual(d){if(d.maAbs!==null&&d.maAbs!==undefined)return d.maAbs;
+if(d.c&&d.t)return normalizarGraus(Math.atan2(d.t.x-d.c.x,d.c.y-d.t.y)*180/Math.PI);
+return normalizarGraus(d.mg||0);}
+function raioMascara(d){return cv.width/(2*N)*.9*(d.mr||1);}
+// Recalcula a partir da máscara: centro é a referência, rotação é o zero e a
+// direção absoluta do ponteiro na foto é preservada ao mover/girar/redimensionar.
+function reaplicarMascara(d,i){if(!d||(d.origem!=='mascara-manual'&&d.origem!=='mascara-imagem'))return false;
+var c=centro(d,i);d.mp={x:c.x,y:c.y};d.z=d.mg||0;
+var r=leituraSoMascara(c,raioMascara(d)*.79,d.mg||0,d.cw,direcaoAtual(d));
+d.c=r.c;d.t=r.t;return true;}
+function zero(v){var d=dials[cur];d.z=Math.round(v*2)/2;d.mg=d.z;reaplicarMascara(d,cur);sync();calc();pintar();}
+function sync(){var d=dials[cur],z=d.z||0;document.getElementById('tilt').value=z;document.getElementById('mg').value=d.mg||0;document.getElementById('mr').value=d.mr||1;
+document.getElementById('ml').textContent='Máscara · Ponteiro '+(cur+1)+' · zero guiado pela rotação da máscara';
+document.getElementById('zl').textContent='Posição do zero · Ponteiro '+(cur+1)+': '+z+'°';
+var dir=direcaoAtual(d);document.getElementById('md').value=dir;
+document.getElementById('mdl').textContent='Linha do ponteiro · Ponteiro '+(cur+1)+': posição '+
+fracaoMascara(dir,d.mg||0,d.cw).toFixed(2).replace('.',',')+' na máscara (confira se a linha laranja está sobre o ponteiro).';}
+document.getElementById('tilt').oninput=function(e){zero(+e.target.value);};
+document.getElementById('zm').onclick=function(){zero((dials[cur].z||0)-1);};
+document.getElementById('zp').onclick=function(){zero((dials[cur].z||0)+1);};
+document.getElementById('zt').onclick=function(){if(!dials[cur].c){document.getElementById('step').textContent='Primeiro marque o centro do Ponteiro '+(cur+1)+'.';return;}tocaZero=true;document.getElementById('step').textContent='Toque no número 0 do relógio '+(cur+1)+'.';};
+
+document.getElementById('clr').onclick=function(){var d=dials[cur];d.c=null;d.t=null;d.mp=null;d.man=false;d.maAbs=null;d.origem=null;d.q=0;step();calc();draw();};
+cv.addEventListener('click',function(e){if(!img)return;if(arrastou){arrastou=false;return;}if(modo==='mover'||espaco)return;var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,d=dials[cur];
+if(tocaZero){tocaZero=false;zero(Math.atan2(x-d.c.x,d.c.y-y)*180/Math.PI);step();return;}
+d.man=true;d.origem='manual';d.maAbs=null;if(!d.c||(d.c&&d.t)){d.c={x:x,y:y};d.t=null;}else{d.t={x:x,y:y};}
+step();calc();draw();});
+function frac(d){return fracaoPonteiro(d.c,d.t,d.cw,d.z);}
+
+function calc(){var f=dials.map(frac),dg=f.map(function(v){return v===null?null:Math.floor(v)%10;}),w=[],note=[];
+dials.forEach(function(d,i){if(f[i]!==null&&!d.man&&d.q<.35){dg[i]=null;note[i]='inconclusivo: ponteiro pouco nítido';}});
+if(dg[N-1]!==null&&!dials[N-1].man&&Math.abs(f[N-1]-Math.round(f[N-1]))<0.08){var amb=Math.round(f[N-1])%10!==0;dg[N-1]=amb?Math.round(f[N-1])%10:null;note[N-1]='inconclusivo: ponteiro no limite entre dois números';}
+if(!amb&&dg[N-1]!==null&&Math.abs(f[N-1]-Math.round(f[N-1]))<0.08)dg[N-1]=Math.round(f[N-1])%10;
+for(var i=N-2;i>=0;i--){if(dg[i]===null)continue;if(dg[i+1]===null){if(Math.abs(f[i]-Math.round(f[i]))<0.35){dg[i]=null;note[i]='inconclusivo: sobre um número e o da direita não foi lido';}continue;}var fr=f[i]-Math.floor(f[i]),lo=dg[i+1];
+var rd=Math.round(f[i]),m=rd%10,dist=Math.abs(f[i]-rd);
+if(dist<0.35){var passou=lo<=4,want=passou?m:(m+9)%10;
+if(want!==dg[i]){dg[i]=want;note[i]=passou?'sobre o número '+m+': o da direita já passou o 0, vale '+m:'sobre o número '+m+': o da direita ainda não passou o 0, vale o anterior ('+want+')';}
+else note[i]='sobre o número: conferido com o da direita ('+(passou?'já passou o 0':'ainda não passou o 0')+')';}}
+for(i=N-2;i>=0;i--){if(dials[i].man)continue;if(incoerente(f,dg,i)){dg[i]=null;note[i]='inconclusivo: posição não combina com o relógio da direita';}
+else if(dg[i]!==null&&dg[i+1]===null&&Math.abs(f[i]-Math.round(f[i]))<0.35){dg[i]=null;note[i]='inconclusivo: depende do relógio da direita';}}
+if(amb)dg[N-1]=null;
+var t='<tr><th>#</th><th>Posição</th><th>Dígito</th><th>Obs.</th></tr>';
+for(var k=0;k<N;k++){var p=f[k]===null?'—':f[k].toFixed(2);t+='<tr><td>'+(k+1)+'</td><td>'+p+'</td><td><b>'+(dg[k]===null?'?':dg[k])+'</b></td><td>'+(note[k]||(dials[k].origem==='mascara-manual'?'calculado só pela máscara, conferir alinhamento':dials[k].origem==='mascara-imagem'?'imagem dentro da máscara, zero da máscara':f[k]!==null&&(f[k]%1<0.1||f[k]%1>0.9)?'perto de um número':''))+'</td></tr>';
+if(note[k])w.push('Ponteiro '+(k+1)+': '+note[k]+'.');}
+document.getElementById('tb').innerHTML=t;
+var any=dials.some(function(d){return d.c;});document.getElementById('res').innerHTML=dg.map(function(v){return v!==null?'<i>'+v+'</i>':any?'<i class="q">?</i>':'<i class="e">–</i>';}).join('');
+document.getElementById('warns').innerHTML=w.map(function(x){return '<div class="w">Aviso: '+x+'</div>';}).join('');rel(dg,any);}
+function incoerente(f,dg,i){if(dg[i]===null||dg[i+1]===null||f[i]===null||f[i+1]===null)return false;var p=dg[i+1]===0&&f[i+1]>9.5?f[i+1]-10:f[i+1];var e=(f[i]-dg[i]-p/10+15)%10-5;return Math.abs(e)>.4;}
+function rel(dg,any){var el=document.getElementById('rel');if(!any){el.innerHTML='';return;}
+var nv=3,inc=dg.indexOf(null)>=0;dials.forEach(function(d){if(!d.man)nv=Math.min(nv,d.q>=.7?3:2);});
+var man=dials.every(function(d){return d.man;});
+function L(k,v){return '<p><b>'+k+':</b> '+v+'</p>';}
+el.innerHTML=L('Tipo de medidor','eletromecânico de ponteiros (confirme no equipamento)')+L('Quantidade de mostradores',N)+
+L('Dígito de cada mostrador',dg.map(function(v,i){return (i+1)+'º: '+(v===null?'inconclusivo':v);}).join(', '))+
+L('Sentido de rotação considerado',dials.map(function(d,i){return (i+1)+'º '+(d.cw?'horário':'anti-horário');}).join(', '))+
+L('Leitura acumulada',inc?'inconclusiva':dg.join(''))+L('Unidade','kWh')+
+L('Nível de confiança',inc?'inconclusivo':man?'marcação manual, conferir':nv===3?'médio (leitura automática, confira as linhas)':'baixo (confira cada ponteiro)')+
+L('Observações',inc?'Envie uma foto frontal, nítida e sem reflexo, ou marque o ponteiro no ajuste manual.':'Confira o sentido pelas setas do medidor.');}
+function draw(){if(!img){cx.clearRect(0,0,cv.width,cv.height);return;}cx.drawImage(img,0,0);var s=Math.max(cv.width/300,2);
+if(document.getElementById('mf').checked)dials.forEach(function(o,i){if(i===cur)guia(o,i);});
+dials.forEach(function(d,i){if(!d.c)return;cx.lineWidth=s;cx.strokeStyle=i===cur?'#00a443':'#ffffff';cx.fillStyle=cx.strokeStyle;
+cx.beginPath();cx.arc(d.c.x,d.c.y,s*2,0,7);cx.fill();
+if(d.t){cx.beginPath();cx.moveTo(d.c.x,d.c.y);cx.lineTo(d.t.x,d.t.y);cx.stroke();cx.beginPath();cx.arc(d.t.x,d.t.y,s*1.5,0,7);cx.fill();}
+var tl=(d.z||0)*Math.PI/180,L=s*14;cx.setLineDash([s*2,s*2]);cx.beginPath();cx.moveTo(d.c.x,d.c.y);cx.lineTo(d.c.x+Math.sin(tl)*L,d.c.y-Math.cos(tl)*L);cx.stroke();cx.setLineDash([]);
+cx.font='bold '+(s*7)+'px sans-serif';cx.fillText(String(i+1),d.c.x+s*4,d.c.y-s*4);});}
+function guia(d,i){var R=cv.width/(2*N)*.9*(d.mr||1),c=centro(d,i),z=(d.mg||0)*Math.PI/180,k=d.cw?1:-1;
+function P(a,r){return [c.x+Math.sin(a)*r,c.y-Math.cos(a)*r];}
+function traco(w,cor){cx.lineWidth=w;cx.strokeStyle=cor;cx.stroke();}
+function anel(){cx.beginPath();cx.arc(c.x,c.y,R,0,7);}
+cx.save();cx.lineJoin='round';anel();traco(R*.07,'rgba(0,0,0,.55)');anel();traco(R*.03,pega?'#00ff6a':'#fff');
+cx.font='bold '+(R*.24)+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+for(var n=0;n<10;n++){var p=P(z+k*n*Math.PI/5,R*.79);cx.lineWidth=R*.07;cx.strokeStyle='rgba(0,0,0,.75)';cx.strokeText(n,p[0],p[1]);cx.fillStyle='#fff';cx.fillText(n,p[0],p[1]);}
+var fim=z+k*1.1,q=P(fim,R*.5);cx.beginPath();cx.arc(c.x,c.y,R*.5,z-1.1-Math.PI/2,z+1.1-Math.PI/2);traco(R*.06,'#00a443');
+var tx=Math.cos(fim)*k,ty=Math.sin(fim)*k;cx.beginPath();cx.moveTo(q[0]+tx*R*.18,q[1]+ty*R*.18);cx.lineTo(q[0]-ty*R*.1,q[1]+tx*R*.1);cx.lineTo(q[0]+ty*R*.1,q[1]-tx*R*.1);cx.fillStyle='#00a443';cx.fill();
+// Linha indicadora do ponteiro: direção absoluta na foto, lida contra os números da máscara.
+var dir=direcaoAtual(d)*Math.PI/180,ponta=P(dir,R*.79);
+cx.beginPath();cx.moveTo(c.x,c.y);cx.lineTo(ponta[0],ponta[1]);traco(Math.max(3,R*.045),'#f59e0b');
+cx.beginPath();cx.arc(ponta[0],ponta[1],Math.max(4,R*.06),0,7);cx.fillStyle='#f59e0b';cx.fill();
+cx.beginPath();cx.arc(c.x,c.y,Math.max(3,R*.045),0,7);cx.fillStyle='#fff';cx.fill();
+cx.restore();}
+var pega=null,arrastou=false,espera=null,g2=null;
+function centro(d,i){return d.mp||d.c||{x:(i+.5)*cv.width/N,y:cv.height/2};}
+function ponto(x,y){var r=cv.getBoundingClientRect(),k=cv.width/r.width;return {x:(x-r.left)*k,y:(y-r.top)*k,k:k};}
+function naMascara(p){if(!img||!document.getElementById('mf').checked)return false;var d=dials[cur],c=centro(d,cur);return Math.hypot(p.x-c.x,p.y-c.y)<=Math.max(cv.width/(2*N)*.9*(d.mr||1),30*p.k);}
+function agarrar(p){var c=centro(dials[cur],cur);pega={dx:c.x-p.x,dy:c.y-p.y};arrastou=true;draw();}
+function mover(p){var d=dials[cur];d.mp={x:Math.max(0,Math.min(cv.width,p.x+pega.dx)),y:Math.max(0,Math.min(cv.height,p.y+pega.dy))};
+if(reaplicarMascara(d,cur))calc();pintar();}
+function soltar(){clearTimeout(espera);espera=null;if(pega){pega=null;draw();}}
+// Interação unificada (mouse, toque e caneta): arrastar move a foto ou a máscara;
+// clique/toque curto sem arrastar continua marcando centro e ponta do ponteiro.
+var modo='marcar',espaco=false,ponteiros=new Map(),gesto=null;
+function setModo(m){modo=m;document.getElementById('modoMarcar').setAttribute('aria-pressed',m==='marcar');
+document.getElementById('modoMover').setAttribute('aria-pressed',m==='mover');
+document.getElementById('wrap').classList.toggle('mover',m==='mover'||espaco);}
+document.getElementById('modoMarcar').onclick=function(){setModo('marcar');};
+document.getElementById('modoMover').onclick=function(){setModo('mover');};
+function parAtual(){var a=[...ponteiros.values()];var dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;
+return {d:Math.hypot(dx,dy),a:Math.atan2(dy,dx),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};}
+cv.addEventListener('pointerdown',function(e){
+if(e.pointerType==='mouse'&&![0,1,2].includes(e.button))return;
+arrastou=false;ponteiros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+try{cv.setPointerCapture(e.pointerId);}catch(_){}
+if(ponteiros.size===2){soltar();var g=parAtual(),pm=ponto(g.mx,g.my);
+gesto={tipo:naMascara(pm)?'mascara-pinca':'foto-pinca',d:g.d,a:g.a};arrastou=true;return;}
+var forcado=(modo==='mover'||espaco||e.button===1||e.button===2);
+var pt=ponto(e.clientX,e.clientY);
+gesto={tipo:forcado?'pan':(naMascara(pt)?'mascara':'pan'),ativo:forcado,x:e.clientX,y:e.clientY,
+sx:document.getElementById('wrap').scrollLeft,sy:document.getElementById('wrap').scrollTop,p:pt,toque:e.pointerType==='touch'};
+if(gesto.tipo==='mascara'&&gesto.toque){espera=setTimeout(function(){espera=null;
+if(gesto&&gesto.tipo==='mascara'){gesto.ativo=true;agarrar(gesto.p);if(navigator.vibrate)navigator.vibrate(30);}},250);}
+if(forcado){arrastou=true;document.getElementById('wrap').classList.add('arrastando');}
+});
+cv.addEventListener('pointermove',function(e){
+if(!ponteiros.has(e.pointerId))return;ponteiros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(!gesto)return;
+if(ponteiros.size>=2&&(gesto.tipo==='foto-pinca'||gesto.tipo==='mascara-pinca')){
+var g=parAtual();if(!g.d||!gesto.d)return;
+if(gesto.tipo==='foto-pinca'){var b=document.getElementById('wrap').getBoundingClientRect();
+ampliar((+document.getElementById('zoom').value)*(g.d/gesto.d),g.mx-b.left,g.my-b.top);}
+else{var dg=Math.atan2(Math.sin(g.a-gesto.a),Math.cos(g.a-gesto.a))*180/Math.PI;
+dials[cur].mr=Math.max(.3,Math.min(2.5,(dials[cur].mr||1)*(g.d/gesto.d)));
+dials[cur].mg=Math.round(Math.max(-45,Math.min(45,(dials[cur].mg||0)+dg))*2)/2;
+dials[cur].z=dials[cur].mg;reaplicarMascara(dials[cur],cur);sync();calc();pintar();}
+gesto.d=g.d;gesto.a=g.a;return;}
+var dx=e.clientX-gesto.x,dy=e.clientY-gesto.y;
+if(!gesto.ativo){
+if(gesto.tipo==='mascara'&&gesto.toque&&Math.hypot(dx,dy)>18){clearTimeout(espera);espera=null;gesto.tipo='pan';}
+if(Math.hypot(dx,dy)<6)return;
+gesto.ativo=true;arrastou=true;document.getElementById('wrap').classList.add('arrastando');
+if(gesto.tipo==='mascara')agarrar(gesto.p);}
+if(gesto.tipo==='mascara'&&pega)mover(ponto(e.clientX,e.clientY));
+else if(gesto.tipo==='pan'){var w=document.getElementById('wrap');w.scrollLeft=gesto.sx-dx;w.scrollTop=gesto.sy-dy;}
+});
+function fimPonteiro(e){ponteiros.delete(e.pointerId);
+if(!ponteiros.size){gesto=null;soltar();document.getElementById('wrap').classList.remove('arrastando');}}
+['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,fimPonteiro);});
+var quadro=0;function pintar(){if(!quadro)quadro=requestAnimationFrame(function(){quadro=0;draw();});}
+// Leitura radial: recorta em volta do centro esperado e delega ao núcleo puro
+// (vários limiares adaptativos; sem concordância entre hipóteses, não há leitura).
+function lerRadial(c,L){var R=L*2.2,x=Math.round(c.x-R),y=Math.round(c.y-R),n=Math.round(2*R);
+if(n<24)return null;var t=document.createElement('canvas');t.width=t.height=n;var g=t.getContext('2d');
+g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(img,-x,-y);
+var px=g.getImageData(0,0,n,n).data,v=new Float32Array(n*n);
+for(var i=0;i<n*n;i++)v[i]=.3*px[4*i]+.59*px[4*i+1]+.11*px[4*i+2];
+var r=analisarRadialCinza(v,n,{x:c.x-x,y:c.y-y},L);if(!r)return null;
+var h={x:r.c.x+x,y:r.c.y+y};
+return {c:h,t:{x:h.x+Math.sin(r.a)*r.rh*2.4,y:h.y-Math.cos(r.a)*r.rh*2.4},a:r.a,q:r.q,hipoteses:r.hipoteses};}
+// automática: as duas medições (contorno do ponteiro e raio) precisam concordar
+function verificar(){dials.forEach(function(d){if(!d.c||!d.t||d.man)return;var L=Math.hypot(d.t.x-d.c.x,d.t.y-d.c.y),r=lerRadial(d.c,L);
+if(r&&difAngPuro(Math.atan2(d.t.x-r.c.x,r.c.y-d.t.y),r.a)<.25){d.c=r.c;d.t=r.t;d.q=Math.max(.7,r.q||.7);}else d.q=0;});calc();draw();}
+function avancarAposMascara(lido,mensagem){
+var prox=-1;for(var i=1;i<=N;i++){var ix=(cur+i)%N;if(!dials[ix].t){prox=ix;break;}}
+if(prox>=0){cur=prox;chips();draw();
+document.getElementById('ml').textContent='Máscara · Ponteiro '+(cur+1)+': alinhe a máscara sobre este relógio.';
+ai(mensagem+' Depois alinhe a máscara sobre o Ponteiro '+(cur+1)+'.');}
+else{sync();draw();ai(mensagem+' Todos os ponteiros têm marcação; confira cada linha, o sentido e o zero antes de copiar.');}}
+function lerMascara(){if(!img){ai('Carregue uma foto primeiro.');return;}
+var d=dials[cur],c=centro(d,cur),base=raioMascara(d),candidatos=[];
+// O zero do cálculo é a rotação da máscara, mesmo na leitura pela imagem.
+d.z=d.mg||0;
+[.5,.62,.75,.9].forEach(function(k){var r=lerRadial(c,base*k);if(r)candidatos.push(r);});
+var r=null;
+if(candidatos.length){candidatos.sort(function(a,b){return (b.q||0)-(a.q||0);});
+var topo=candidatos[0],grupo=candidatos.filter(function(x){return difAngPuro(x.a,topo.a)<=.16;});
+if(grupo.length>=2||topo.q>=.8)r=topo;}
+d.mp={x:c.x,y:c.y};
+if(!r){d.c=c;d.t=null;d.q=0;d.man=false;d.origem=null;calc();draw();
+document.getElementById('ml').textContent='Máscara · Ponteiro '+(cur+1)+': a imagem não deu certeza. Se a foto está ruim, alinhe os números da máscara, gire a linha laranja até o ponteiro e use “Calcular só pela máscara”.';
+return;}
+d.man=false;d.origem='mascara-imagem';d.q=r.q||.7;
+d.maAbs=normalizarGraus(r.a*180/Math.PI);reaplicarMascara(d,cur);calc();draw();
+avancarAposMascara(cur+1,'Ponteiro '+(cur+1)+' lido pela imagem dentro da máscara, com zero da máscara e confiança de '+
+Math.round((r.q||.7)*100)+'%. Confira a linha sobre ele.');}
+// Foto ruim: cálculo só pela geometria da máscara. Não consulta a imagem.
+function calcularSoMascara(){if(!img){ai('Carregue uma foto primeiro.');return;}
+var d=dials[cur],c=centro(d,cur);d.mp={x:c.x,y:c.y};d.z=d.mg||0;
+d.maAbs=direcaoAtual(d);d.man=true;d.origem='mascara-manual';d.q=1;
+reaplicarMascara(d,cur);calc();draw();
+var f=fracaoMascara(d.maAbs,d.mg||0,d.cw);
+avancarAposMascara(cur+1,'Ponteiro '+(cur+1)+' calculado só pela máscara: posição '+
+f.toFixed(2).replace('.',',')+', dígito '+(Math.floor(f)%10)+'. Confira o alinhamento dos números e da linha laranja.');}
+function ai(m){var q=m.indexOf('Aviso:');document.getElementById('ai').innerHTML=(m.indexOf('Detecção feita')===0)?(q>=0?m.slice(q):''):m;}
+function detect(){
+if(!img){ai('Carregue uma foto primeiro.');return;}
+var W=400,sc=W/img.naturalWidth,H=Math.round(img.naturalHeight*sc),t=document.createElement('canvas');t.width=W;t.height=H;var c=t.getContext('2d');c.drawImage(img,0,0,W,H);
+var px=c.getImageData(0,0,W,H).data,g=new Float32Array(W*H),i,x,y;
+for(i=0;i<W*H;i++)g[i]=.299*px[4*i]+.587*px[4*i+1]+.114*px[4*i+2];
+var E=[],mx=0,GX=new Float32Array(W*H),GY=new Float32Array(W*H),M=new Float32Array(W*H);
+for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){i=y*W+x;var a=g[i-W-1],b=g[i-W],cc=g[i-W+1],d=g[i-1],f=g[i+1],h=g[i+W-1],j=g[i+W],k=g[i+W+1];
+var gx=(cc+2*f+k)-(a+2*d+h),gy=(h+2*j+k)-(a+2*b+cc),m=Math.hypot(gx,gy);GX[i]=gx;GY[i]=gy;M[i]=m;if(m>mx)mx=m;}
+for(i=0;i<W*H;i++)if(M[i]>mx*.3)E.push(i);
+var rmin=Math.max(8,W/(2*N)*.45),rmax=W/(2*N)*1.15,rs=[];for(var r=rmin;r<=rmax;r+=2)rs.push(r);
+var S=W*H,acc=new Uint16Array(S*rs.length),e,ri,s2;
+for(e=0;e<E.length;e++){i=E[e];x=i%W;y=(i-x)/W;var ux=GX[i]/M[i],uy=GY[i]/M[i];
+for(ri=0;ri<rs.length;ri++)for(s2=-1;s2<=1;s2+=2){var xx=Math.round(x+s2*ux*rs[ri]),yy=Math.round(y+s2*uy*rs[ri]);if(xx>=0&&xx<W&&yy>=0&&yy<H)acc[ri*S+yy*W+xx]++;}}
+var best=new Float32Array(S),br=new Uint8Array(S);
+for(ri=0;ri<rs.length;ri++)for(i=0;i<S;i++){var v=acc[ri*S+i]/rs[ri];if(v>best[i]){best[i]=v;br[i]=ri;}}
+var P=[],first=0;
+for(var n=0;n<N;n++){var bi=0,bv=0;for(i=0;i<S;i++)if(best[i]>bv){bv=best[i];bi=i;}
+if(!bv||(n&&bv<first*.35))break;if(!n)first=bv;var bx=bi%W,by=(bi-bx)/W,br2=rs[br[bi]];P.push({x:bx,y:by,r:br2});
+var q=Math.round(br2*1.4);for(y=Math.max(0,by-q);y<Math.min(H,by+q);y++)for(x=Math.max(0,bx-q);x<Math.min(W,bx+q);x++)best[y*W+x]=0;}
+if(P.length<N){ai('Detectei só '+P.length+' de '+N+' ponteiros. Aproxime a foto, evite reflexos ou marque manualmente.');document.getElementById('adj').open=true;return;}
+P.sort(function(p,q){return p.x-q.x;});
+function smp(p,a,r0,r1){var rad=a*Math.PI/180,sm=0,cnt=0;for(var rr=r0*p.r;rr<=r1*p.r;rr++){var xx=Math.round(p.x+Math.sin(rad)*rr),yy=Math.round(p.y-Math.cos(rad)*rr);if(xx>=0&&xx<W&&yy>=0&&yy<H){sm+=255-g[yy*W+xx];cnt++;}}return cnt?sm/cnt:0;}
+var bad=[];
+P.forEach(function(p,ix){var pr=[],a;for(a=0;a<360;a++)pr.push(smp(p,a,.12,.75));
+var sp=pr.map(function(_,a){var z=0;for(var o=-2;o<=2;o++)z+=pr[(a+o+360)%360];return z/5;});
+var mean=sp.reduce(function(u,v){return u+v;},0)/360,sd=Math.sqrt(sp.reduce(function(u,v){return u+(v-mean)*(v-mean);},0)/360),pk=0;
+for(a=1;a<360;a++)if(sp[a]>sp[pk])pk=a;var z=(sp[pk]-mean)/(sd||1);
+var h1=smp(p,pk,.45,.8),h2=smp(p,(pk+180)%360,.45,.8),ang=h1>=h2?pk:(pk+180)%360;
+dials[ix].q=Math.max(.1,Math.min(1,(z-1.5)/1.5))*Math.max(.3,Math.min(1,Math.abs(h1-h2)/(.3*Math.max(h1,h2,1))));
+if(z<2.2)bad.push('Ponteiro '+(ix+1)+': ponteiro pouco nítido');else if(Math.abs(h1-h2)<.1*Math.max(h1,h2))bad.push('Ponteiro '+(ix+1)+': não deu para distinguir a ponta do ponteiro');
+var rad=ang*Math.PI/180,d=dials[ix];d.origem='auto';d.maAbs=null;d.z=0;d.mg=0;d.c={x:p.x/sc,y:p.y/sc};d.t={x:(p.x+Math.sin(rad)*.65*p.r)/sc,y:(p.y-Math.cos(rad)*.65*p.r)/sc};d.cw=((N-1-ix)%2===0);});
+chips();calc();draw();
+document.getElementById('ai').innerHTML='Leitura semiautomática feita. Confira as linhas e o sentido ↻/↺ de cada ponteiro em “Ajuste do ponteiro (manual)”.'+(bad.length?'<br>Aviso: '+bad.join('<br>Aviso: '):'');
+if(bad.length)document.getElementById('adj').open=true;};
+var orig=null;
+function reduzir(im){var k=Math.min(1,2048/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;return c;}
+function detectGrade(){cx.drawImage(img,0,0);var W=1200,H=img.height,g=cv.getContext('2d').getImageData(0,0,W,H).data,cw=(W-48)/N,bad=[];
+for(var k=0;k<N;k++){var x0=Math.round(24+k*cw),w=Math.round(cw),px=[],i,x,y;
+for(y=0;y<H;y++)for(x=0;x<w;x++){i=(y*W+x0+x)*4;px.push(.299*g[i]+.587*g[i+1]+.114*g[i+2]);}
+var ordenado=px.slice().sort(function(a,b){return a-b;}),lo=ordenado[ordenado.length*.01|0],med=ordenado[ordenado.length>>1];
+function candidato(f){var th=lo+f*(med-lo),seen=new Uint8Array(px.length),best=null,bs=0;
+for(var i=0;i<px.length;i++){if(seen[i]||px[i]>th)continue;var st=[i],c=[],sx=0,sy=0;seen[i]=1;
+while(st.length){var pp=st.pop(),a=pp%w,b=(pp-a)/w;c.push(pp);sx+=a;sy+=b;
+[a>0?pp-1:-1,a<w-1?pp+1:-1,pp-w,pp+w].forEach(function(q){
+if(q>=0&&q<px.length&&!seen[q]&&px[q]<=th){seen[q]=1;st.push(q);}});}
+var mx=sx/c.length,my=sy/c.length;
+var longe=c.map(function(pp){var a=pp%w-mx,b=(pp-pp%w)/w-my;return Math.hypot(a,b);}).sort(function(a,b){return b-a;});
+var alongado=longe[0]/Math.sqrt(c.length/Math.PI);
+var proximidade=Math.max(0,1-Math.hypot((mx-w/2)/(w*.45),(my-H/2)/(H*.45)));
+var contemCentro=c.indexOf(Math.round(my)*w+Math.round(mx))>=0?1:.35;
+// Tamanho sozinho premiaria números e sombras: o ponteiro é alongado e parte do centro.
+var score=Math.min(c.length,w*H*.18)*proximidade*contemCentro*Math.min(2,Math.max(.4,alongado-0.6));
+if(score>bs){bs=score;best={c:c,x:mx,y:my,alongado:alongado};}}
+return best?{best:best,score:bs}:null;}
+var escolhido=null;
+[.35,.45,.55].forEach(function(f){var c=candidato(f);if(c&&(!escolhido||c.score>escolhido.score))escolhido=c;});
+if(!escolhido){bad.push('Ponteiro '+(k+1)+': não localizado. Posicione a máscara sobre este relógio ou marque manualmente');continue;}
+var best=escolhido.best;
+var far=best.c.map(function(pp){var a=pp%w-best.x,b=(pp-pp%w)/w-best.y;return [Math.hypot(a,b),a,b];}).sort(function(a,b){return b[0]-a[0];}),m=Math.max(1,far.length*.03|0),tx=0,ty=0;
+for(i=0;i<m;i++){tx+=far[i][1]/m;ty+=far[i][2]/m;}
+var d=dials[k];d.origem='auto';d.maAbs=null;d.z=0;d.mg=0;d.c={x:x0+best.x,y:best.y};d.t={x:d.c.x+tx,y:d.c.y+ty};d.cw=((N-1-k)%2===0);
+d.q=Math.max(.1,Math.min(1,(best.alongado-1.2)/.8));}
+chips();calc();draw();
+ai(bad.length?'Aviso: '+bad.join('<br>Aviso: '):'Leitura semiautomática feita. Confira cada linha, o sentido e o zero; corrija pela máscara ou manualmente se algo não bater.');
+document.getElementById('adj').open=true;}
+var wrap=document.getElementById('wrap'),zr=document.getElementById('zoom');
+function mostrarZoom(){document.getElementById('zpc').textContent=Math.round((+zr.value)*100)+'%';}
+function ampliar(z,mx,my){var a=+zr.value;z=Math.max(1,Math.min(8,z));zr.value=z;
+cv.style.width=(100*z)+'%';var destino=zoomAncora({x:wrap.scrollLeft,y:wrap.scrollTop},mx,my,a,+zr.value);
+wrap.scrollLeft=destino.x;wrap.scrollTop=destino.y;mostrarZoom();}
+function ampliarCentro(fator){ampliar((+zr.value)*fator,wrap.clientWidth/2,wrap.clientHeight/2);}
+zr.oninput=function(){ampliar(+zr.value,wrap.clientWidth/2,wrap.clientHeight/2);};
+document.getElementById('zmais').onclick=function(){ampliarCentro(1.3);};
+document.getElementById('zmenos').onclick=function(){ampliarCentro(1/1.3);};
+wrap.addEventListener('wheel',function(e){if(!img)return;e.preventDefault();
+var b=wrap.getBoundingClientRect(),passo=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*wrap.clientHeight:e.deltaY;
+ampliar((+zr.value)*Math.exp(-passo*.0016),e.clientX-b.left,e.clientY-b.top);},{passive:false});
+wrap.addEventListener('contextmenu',function(e){e.preventDefault();});
+wrap.addEventListener('keydown',function(e){var passo=e.shiftKey?160:48;
+if(e.key==='ArrowLeft'){wrap.scrollLeft-=passo;e.preventDefault();}
+else if(e.key==='ArrowRight'){wrap.scrollLeft+=passo;e.preventDefault();}
+else if(e.key==='ArrowUp'){wrap.scrollTop-=passo;e.preventDefault();}
+else if(e.key==='ArrowDown'){wrap.scrollTop+=passo;e.preventDefault();}
+else if(e.key==='+'||e.key==='='){ampliarCentro(1.3);e.preventDefault();}
+else if(e.key==='-'||e.key==='_'){ampliarCentro(1/1.3);e.preventDefault();}
+else if(e.key==='0'){ampliar(1,wrap.clientWidth/2,wrap.clientHeight/2);e.preventDefault();}});
+document.addEventListener('keydown',function(e){
+if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){espaco=true;setModo(modo);e.preventDefault();}});
+document.addEventListener('keyup',function(e){if(e.code==='Space'){espaco=false;setModo(modo);}});
+function mostrar(im){document.getElementById('adj').open=true;img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;zr.value=1;cv.style.width='100%';mostrarZoom();wrap.scrollLeft=wrap.scrollTop=0;init();draw();wrap.scrollTop=110+cv.getBoundingClientRect().height/2-140;ai('Posicione a foto com arraste e zoom. Depois toque em “Ler relógios” ou leia um ponteiro por vez pela máscara.');}
+document.getElementById('toda').onclick=function(){if(orig)mostrar(orig);};
+document.getElementById('ler').onclick=function(){if(!img)return;var a=wrap.getBoundingClientRect(),b=cv.getBoundingClientRect(),k=cv.width/b.width;
+var x=Math.max(0,(a.left-b.left)*k),w=Math.min(cv.width-x,a.width*k),y=Math.max(0,(a.top-b.top)*k),hm=Math.min(cv.height-y,a.height*k);
+var o=document.createElement('canvas');o.width=1200;o.height=Math.round(1152*hm/w)+48;var ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);
+ox.drawImage(img,x,y,w,hm,24,24,1152,o.height-48);o.naturalWidth=o.width;o.naturalHeight=o.height;o.lido=true;mostrar(o);detectGrade();verificar();};
+document.getElementById('novo').onclick=function(){location.reload();};
+document.getElementById('mt').onclick=function(){if(!img)return;var a=wrap.getBoundingClientRect(),p=ponto(a.left+a.width/2,a.top+a.height/2),d=dials[cur];
+d.mp={x:Math.max(0,Math.min(cv.width,p.x)),y:Math.max(0,Math.min(cv.height,p.y))};d.mr=Math.max(.3,Math.min(2.5,Math.min(a.width,a.height)*.4*p.k/(cv.width/(2*N)*.9)));
+if(reaplicarMascara(d,cur))calc();sync();draw();};
+document.getElementById('lm').onclick=lerMascara;
+document.getElementById('lms').onclick=calcularSoMascara;
+document.getElementById('mf').onchange=function(){document.getElementById('mc').classList.toggle('hide',!this.checked);
+if(this.checked){var d=dials[cur];if(d.maAbs===null||d.maAbs===undefined)d.maAbs=direcaoAtual(d);sync();}draw();};
+document.getElementById('mr').oninput=function(){var d=dials[cur];d.mr=+this.value;
+if(reaplicarMascara(d,cur))calc();pintar();};
+document.getElementById('mg').oninput=function(){var d=dials[cur];d.mg=+this.value;d.z=d.mg;
+reaplicarMascara(d,cur);sync();calc();pintar();};
+document.getElementById('md').oninput=function(){var d=dials[cur];d.maAbs=+this.value;
+// Mexer na linha depois de ler vira indicação do atendente: recalcula na hora,
+// sem deixar dígito velho incompatível com a linha mostrada.
+if(d.origem==='mascara-manual'||d.origem==='mascara-imagem'){
+d.origem='mascara-manual';d.man=true;reaplicarMascara(d,cur);calc();}
+sync();pintar();};
+document.getElementById('cp').onclick=function(){var t=document.getElementById('res').textContent,b=this,fail=function(){b.textContent='Copie manualmente';};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado!';setTimeout(function(){b.textContent='Copiar leitura';},1500);},fail);else fail();};
+init();
+})();
+</script>
+<script>
+(()=>{const a=document.getElementById("autor"),t=a?a.textContent:"";
+if(!(a&&a.querySelector("svg")&&t.includes("BRUNO CHAVANTE")&&t.includes("Bruno Eugênio Teixeira dos Santos Chavante")&&t.includes("Independent Software Developer"))){document.body.innerHTML='<p style="padding:24px;font-family:sans-serif">Aplicativo bloqueado: o arquivo foi modificado. Solicite a versão original ao autor.</p>';throw 0}
+const b=document.getElementById("sobre"),set=o=>{a.classList.toggle("hide",!o);b.setAttribute("aria-expanded",String(o));if(o)a.scrollIntoView({block:"nearest"})};
+b.onclick=e=>{e.stopPropagation();set(a.classList.contains("hide"))};
+document.getElementById("fechar").onclick=()=>set(false);
+document.addEventListener("click",e=>{if(!a.contains(e.target))set(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(e.key==="F12"||((e.ctrlKey||e.metaKey)&&(k==="u"||k==="s"||(e.shiftKey&&"ijc".includes(k)))))e.preventDefault()});
+})();
+</script>
+</body>
+</html>
