@@ -1,5 +1,9 @@
 # Leitura de Medidor de Ponteiro — versão 2.3
 
+
+**Usar online:** https://brunochavante.github.io/leitura-medidor-ponteiro/  
+**Usar offline:** baixe `leitura-medidor-ponteiro-v2.3.html` e abra no navegador, sem internet.
+
 Aplicativo de Bruno Eugênio Teixeira dos Santos Chavante para auxiliar atendentes na leitura de medidores eletromecânicos de ponteiros (4 ou 5 mostradores) a partir de uma foto, no celular e no computador.
 
 Arquivo único: `leitura-medidor-ponteiro-v2.3.html`. Sem custo, sem CDN e sem dependência externa: basta abrir o HTML no navegador, inclusive offline. A foto é processada no próprio navegador e não é enviada a servidor.
