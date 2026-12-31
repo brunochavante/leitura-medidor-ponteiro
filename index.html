@@ -131,6 +131,16 @@ footer #autor{position:static;width:min(380px,100%);max-height:none;overflow:vis
 .zbtn{min-width:48px;font-size:1.15rem;font-weight:700}
 #zpc{min-width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .dica{background:rgba(0,164,67,.08);border-radius:10px;padding:10px 12px}
+
+/* ===== Tema painel escuro (referência de Bruno, 31/12/2026) ===== */
+:root{--dk:#8ff5c8;--gr:#19c37d;--bg:#04120c;--card:rgba(255,255,255,.045);--tx:#eafff3;--mu:#9db8aa;--ln:rgba(143,245,200,.16);--wn:#fbbf24}
+body{background:radial-gradient(900px 500px at 75% -10%,rgba(25,195,125,.28),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(143,245,200,.12),transparent 55%),linear-gradient(160deg,#06231a,#04120c 55%,#030d09);min-height:100vh}
+header{background:rgba(4,18,12,.55);border-bottom:1px solid rgba(143,245,200,.16)}
+.card,details.card{background:rgba(255,255,255,.045);border:1px solid rgba(143,245,200,.16);border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button,.btn{border-radius:999px}
+button.p,.btn.p,.btn{background:linear-gradient(135deg,#19c37d,#0e9f66);color:#04120c;border-color:transparent;font-weight:700}
+input,select,textarea{color-scheme:dark}
+select option{background:#06231a;color:#eafff3}
 </style>
 </head>
 <body>
