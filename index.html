@@ -193,7 +193,7 @@ th,td{overflow-wrap:normal;word-break:normal;white-space:nowrap}
 td a{overflow-wrap:anywhere;word-break:break-word}
 table{min-width:640px}
 .rolagem,main section{overflow-x:auto}
-button{white-space:nowrap}
+button{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}button{min-width:0}
 .linhaC button{flex:none}
 
 /* Chave seletora de tema sol/lua (aprovado por Bruno, 31/12/2026) */
@@ -234,7 +234,7 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
 <label class="btn p"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Escolher / tirar foto<input id="file" type="file" accept="image/*" hidden></label>
 <label>Ponteiros <select id="n"><option>4</option><option selected>5</option></select></label>
 </div>
-<div id="ai" class="w" role="status" aria-live="polite"></div>
+<div id="ai" class="w" role="status" aria-live="polite">Escolha ou tire a foto do medidor para começar. Depois confira cada ponteiro antes de copiar a leitura.</div>
 <p class="mu" hidden>Regra: ponteiro entre dois números vale o menor. A leitura vai da esquerda (maior) para a direita (menor). Se o ponteiro estiver em cima de um número, o app olha o ponteiro da direita: se ele já passou o zero, vale o número em que o ponteiro está; se ainda não passou, vale o anterior.</p>
 </div>
 
@@ -243,7 +243,7 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
 <p id="step" class="mu" aria-live="polite">Leitura começa da esquerda para a direita.</p>
 <div class="row"><label><input type="checkbox" id="mf"> Máscara sobre a foto</label></div>
 <div id="mc" class="hide"><p id="ml" class="mu" style="font-weight:700"></p><div class="row"><button type="button" id="mt">Trazer máscara para a tela</button><button type="button" id="lm">Ler pela imagem na máscara</button><button type="button" id="lms">Calcular só pela máscara</button></div>
-<p class="mu"><b>Foto ruim:</b> alinhe centro, tamanho e números da máscara sobre o relógio — a rotação da máscara é o zero do cálculo. Depois gire a <b>linha laranja</b> até ficar sobre o ponteiro e toque em <b>Calcular só pela máscara</b>: esse cálculo usa só a geometria da máscara, sem depender de enxergar o ponteiro na imagem. <b>Ler pela imagem na máscara</b> tenta localizar o ponteiro na foto dentro da máscara, também com o zero da máscara; se não houver certeza, não inventa o dígito. Mover a máscara: arraste sobre ela. Com dois dedos sobre ela, abra para aumentar e gire para rodar; fora dela, a pinça dá zoom na foto.</p><div class="row"><span class="mu">Tamanho</span><input id="mr" type="range" min="0.3" max="2.5" step="0.02" value="1" aria-label="Tamanho da máscara do ponteiro selecionado"></div>
+<p class="mu"><b>Foto ruim:</b> alinhe centro, tamanho e números da máscara sobre o relógio. A rotação da máscara é o zero do cálculo. Depois gire a <b>linha laranja</b> até ficar sobre o ponteiro e toque em <b>Calcular só pela máscara</b>: esse cálculo usa só a geometria da máscara, sem depender de enxergar o ponteiro na imagem. <b>Ler pela imagem na máscara</b> tenta localizar o ponteiro na foto dentro da máscara, também com o zero da máscara; se não houver certeza, não inventa o dígito. Mover a máscara: arraste sobre ela. Com dois dedos sobre ela, abra para aumentar e gire para rodar; fora dela, a pinça dá zoom na foto.</p><div class="row"><span class="mu">Tamanho</span><input id="mr" type="range" min="0.3" max="2.5" step="0.02" value="1" aria-label="Tamanho da máscara do ponteiro selecionado"></div>
 <div class="row"><span class="mu">Rotação (zero)</span><input id="mg" type="range" min="-45" max="45" step="0.5" value="0" aria-label="Rotação da máscara e posição do zero do ponteiro selecionado"></div>
 <div class="row"><span class="mu">Linha do ponteiro</span><input id="md" type="range" min="0" max="359.5" step="0.5" value="0" aria-label="Direção da linha indicadora do ponteiro dentro da máscara"></div>
 <p id="mdl" class="mu" aria-live="polite"></p></div>
@@ -351,7 +351,7 @@ function step(){var d=dials[cur],s=document.getElementById('step');paintDir();to
 if(!img){s.textContent='Leitura começa da esquerda para a direita.';return;}
 s.textContent='Ponteiro '+(cur+1)+': '+(!d.c?'toque no CENTRO do relógio.':!d.t?'toque na PONTA do ponteiro.':'marcado. Toque novamente para refazer.');}
 document.getElementById('file').onchange=function(e){var inp=e.target,f=inp.files[0];if(!f)return;
-if(f.type&&f.type.indexOf('image/')!==0){ai('Arquivo inválido: escolha uma foto (JPG ou PNG).');inp.value='';return;}
+if(f.type&&f.type.indexOf('image/')!==0){ai('Arquivo inválido: escolha uma foto em JPG ou PNG e tente de novo.');inp.setAttribute('aria-invalid','true');inp.value='';return;} inp.removeAttribute('aria-invalid');
 var u=URL.createObjectURL(f),im=new Image();
 im.onload=function(){URL.revokeObjectURL(u);orig=reduzir(im);mostrar(orig);};
 im.onerror=function(){URL.revokeObjectURL(u);ai('Não foi possível abrir esta foto. Use JPG ou PNG (algumas fotos HEIC não abrem).');};
@@ -749,7 +749,7 @@ document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(e.key==="
     if(/exportar|gerar|baixar/i.test(b.textContent)&&b.getAttribute('aria-busy')!=='true'){
       const original=b.textContent; b.setAttribute('aria-busy','true'); b.disabled=true; b.textContent='Preparando dados…';
       setTimeout(()=>{b.textContent='Gerando arquivo…';},600);
-      setTimeout(()=>{b.textContent='Gerando arquivo… (pode levar alguns segundos)';},10000);
+      setTimeout(()=>{b.textContent='Gerando arquivo…';},10000);
       setTimeout(()=>{b.removeAttribute('aria-busy');b.disabled=false;b.textContent=original;},3500);
     }
   },true);
